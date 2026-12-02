@@ -1,0 +1,10 @@
+<div class="card d-flex w-100 h-100 shadow-sm">
+  <div class="card-body">
+    <h3 class="card-title h5">{{ movie().title }}</h3>
+    @if (movie().subtitle) {
+      <h4 class="card-subtitle mb-2 text-body-secondary h6">{{ movie().subtitle }}</h4>
+    }
+    <p class="card-text text-muted small mb-2">Regista: {{ movie().director }}</p>
+    <p class="card-text text-break">{{ movie().description }}</p>
+  </div>
+</div>
