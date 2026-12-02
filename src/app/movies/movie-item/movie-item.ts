@@ -1,4 +1,4 @@
-import { Component, input, InputSignal } from '@angular/core';
+import { Component, EventEmitter, input, InputSignal, Output } from '@angular/core';
 import { Movie } from '../../models/movie';
 
 @Component({
@@ -9,4 +9,9 @@ import { Movie } from '../../models/movie';
 })
 export class MovieItem {
   movie: InputSignal<Movie> = input.required();
+  @Output() deleteEvent: EventEmitter<void> = new EventEmitter();
+
+  emitDeleteEvent(): void {
+    this.deleteEvent.emit();
+  }
 }
