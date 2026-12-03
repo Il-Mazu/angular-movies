@@ -1,6 +1,7 @@
-import { Component, input, InputSignal } from '@angular/core';
+import { Component, EventEmitter, input, InputSignal, Output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Channel } from '../../models/channel';
+import { Movie } from '../../models/movie';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -10,6 +11,7 @@ import { Channel } from '../../models/channel';
 })
 export class MovieModal {
   channelList: InputSignal<Channel[]> = input.required();
+  @Output() addMovieEvent: EventEmitter<Movie> = new EventEmitter();
   addMovieForm: FormGroup;
 
   constructor(private formBuilder: FormBuilder) {
@@ -23,6 +25,18 @@ export class MovieModal {
   }
 
   onSubmit(): void {
-    console.log(this.addMovieForm.value);
+    const formValue = this.addMovieForm.value;
+    const channelId = formValue.streaming_channel ? Number(formValue.streaming_channel) : null;
+    this.addMovieEvent.emit({
+      ...formValue,
+      streaming_channel: channelId,
+    });
+    this.addMovieForm.reset({
+      title: '',
+      subtitle: '',
+      director: '',
+      description: '',
+      streaming_channel: '',
+    });
   }
 }

@@ -1,4 +1,7 @@
-<app-movie-modal [channelList]="channelList()"></app-movie-modal>
+<app-movie-modal
+  [channelList]="channelList()"
+  (addMovieEvent)="onAddMovie($event)"
+></app-movie-modal>
 
 <div class="row">
   <div class="col-12">
