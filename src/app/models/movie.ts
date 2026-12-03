@@ -4,4 +4,5 @@ export interface Movie {
   subtitle?: string;
   director: string;
   description: string;
+  streaming_channel?: number | null;
 }

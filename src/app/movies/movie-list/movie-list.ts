@@ -1,23 +1,40 @@
 import { Component, inject, OnDestroy, OnInit, signal, WritableSignal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription } from 'rxjs';
+import { Channel } from '../../models/channel';
 import { Movie } from '../../models/movie';
 import { MovieApi } from '../movie-api';
 import { MovieItem } from '../movie-item/movie-item';
+import { MovieModal } from '../movie-modal/movie-modal';
 
 @Component({
-  imports: [MovieItem],
+  imports: [MovieItem, MovieModal],
   selector: 'app-movie-list',
   styleUrl: './movie-list.css',
   templateUrl: './movie-list.html',
 })
 export class MovieList implements OnInit, OnDestroy {
+  channelList: WritableSignal<Channel[]> = signal([]);
   movieList: WritableSignal<Movie[]> = signal([]);
   private subscription: Subscription = new Subscription();
   private api: MovieApi = inject(MovieApi);
 
   ngOnInit(): void {
+    this.onGetChannelList();
     this.onGetMovieList();
+  }
+
+  onGetChannelList(): void {
+    this.subscription.add(
+      this.api.getChannelList().subscribe({
+        next: (channels: Channel[]) => {
+          this.channelList.set(channels);
+        },
+        error: (err: HttpErrorResponse) => {
+          console.error('Errore nel caricamento dei canali:', err);
+        },
+      }),
+    );
   }
 
   onGetMovieList(): void {
