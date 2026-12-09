@@ -14,4 +14,8 @@ export class Auth {
       password,
     });
   }
+
+  logout(): Observable<object> {
+    return this.http.post(`${this.AUTH_URL}/logout/`, {});
+  }
 }
