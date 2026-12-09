@@ -1,8 +1,9 @@
 import { Component, inject, OnDestroy } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { LoginResponse } from '../../models/login-response';
 import { Auth } from '../auth';
 
 @Component({
@@ -19,8 +20,8 @@ export class Login implements OnDestroy {
 
   constructor(private formBuilder: FormBuilder) {
     this.loginForm = this.formBuilder.group({
-      username: [''],
-      password: [''],
+      username: ['', Validators.required],
+      password: ['', Validators.required],
     });
   }
 
@@ -28,9 +29,8 @@ export class Login implements OnDestroy {
     const { username, password } = this.loginForm.value;
     this.subscription.add(
       this.authService.login(username, password).subscribe({
-        next: (res) => {
-          console.log(res);
-          localStorage.setItem('token', res['key' as keyof typeof res]);
+        next: (res: LoginResponse) => {
+          localStorage.setItem('token', res.key);
           this.router.navigateByUrl('/');
         },
         error: (err: HttpErrorResponse) => {
