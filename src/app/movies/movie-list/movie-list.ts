@@ -16,12 +16,21 @@ import { MovieModal } from '../movie-modal/movie-modal';
 export class MovieList implements OnInit, OnDestroy {
   channelList: WritableSignal<Channel[]> = signal([]);
   movieList: WritableSignal<Movie[]> = signal([]);
+  selectedMovie: WritableSignal<Movie | null> = signal(null);
   private subscription: Subscription = new Subscription();
   private api: MovieApi = inject(MovieApi);
 
   ngOnInit(): void {
     this.onGetChannelList();
     this.onGetMovieList();
+  }
+
+  openCreateModal(): void {
+    this.selectedMovie.set(null);
+  }
+
+  openEditModal(movie: Movie): void {
+    this.selectedMovie.set(movie);
   }
 
   onGetChannelList(): void {
@@ -58,6 +67,20 @@ export class MovieList implements OnInit, OnDestroy {
         },
         error: (err: HttpErrorResponse) => {
           console.error('Errore creazione film:', err);
+        },
+      }),
+    );
+  }
+
+  onUpdateMovie(movie: Movie): void {
+    this.subscription.add(
+      this.api.updateMovie(movie).subscribe({
+        complete: () => {
+          this.selectedMovie.set(null);
+          this.onGetMovieList();
+        },
+        error: (err: HttpErrorResponse) => {
+          console.error('Errore modifica film:', err);
         },
       }),
     );

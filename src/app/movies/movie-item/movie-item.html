@@ -8,6 +8,18 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
           <li>
+            <button
+              class="dropdown-item"
+              type="button"
+              data-bs-toggle="modal"
+              data-bs-target="#movieModal"
+              (click)="emitEditEvent()"
+            >
+              <span class="fa-solid fa-pen me-2"></span>
+              Modifica
+            </button>
+          </li>
+          <li>
             <button class="dropdown-item text-danger" type="button" (click)="emitDeleteEvent()">
               <span class="fa-solid fa-trash me-2"></span>
               Elimina
@@ -20,6 +32,9 @@
       <h4 class="card-subtitle mb-2 text-body-secondary h6">{{ movie().subtitle }}</h4>
     }
     <p class="card-text text-muted small mb-2">Regista: {{ movie().director }}</p>
+    @if (getChannelName(); as channelName) {
+      <span class="badge text-bg-secondary mb-2">{{ channelName }}</span>
+    }
     <p class="card-text text-break">{{ movie().description }}</p>
   </div>
 </div>
