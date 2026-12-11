@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -19,6 +19,7 @@ export class Login implements OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
   loginForm: FormGroup;
   returnUrl = '/';
+  errorMessage: WritableSignal<string> = signal('');
 
   constructor(private formBuilder: FormBuilder) {
     this.loginForm = this.formBuilder.group({
@@ -33,9 +34,11 @@ export class Login implements OnInit, OnDestroy {
 
   onLogin(): void {
     if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
       return;
     }
 
+    this.errorMessage.set('');
     const { username, password } = this.loginForm.value;
     this.subscription.add(
       this.authService.login(username, password).subscribe({
@@ -45,7 +48,11 @@ export class Login implements OnInit, OnDestroy {
           this.loginForm.reset();
         },
         error: (err: HttpErrorResponse) => {
-          console.log('Errore login:', err);
+          if (err.status === 400 || err.status === 401) {
+            this.errorMessage.set('Credenziali non valide.');
+          } else {
+            this.errorMessage.set('Impossibile contattare il server.');
+          }
         },
       }),
     );

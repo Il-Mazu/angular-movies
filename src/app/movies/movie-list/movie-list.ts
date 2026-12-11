@@ -17,6 +17,8 @@ export class MovieList implements OnInit, OnDestroy {
   channelList: WritableSignal<Channel[]> = signal([]);
   movieList: WritableSignal<Movie[]> = signal([]);
   selectedMovie: WritableSignal<Movie | null> = signal(null);
+  errorMessage: WritableSignal<string> = signal('');
+  successMessage: WritableSignal<string> = signal('');
   private subscription: Subscription = new Subscription();
   private api: MovieApi = inject(MovieApi);
 
@@ -39,8 +41,8 @@ export class MovieList implements OnInit, OnDestroy {
         next: (channels: Channel[]) => {
           this.channelList.set(channels);
         },
-        error: (err: HttpErrorResponse) => {
-          console.error('Errore nel caricamento dei canali:', err);
+        error: () => {
+          this.errorMessage.set('Impossibile caricare i canali streaming.');
         },
       }),
     );
@@ -52,48 +54,65 @@ export class MovieList implements OnInit, OnDestroy {
         next: (movies: Movie[]) => {
           this.movieList.set(movies);
         },
-        error: (err: HttpErrorResponse) => {
-          console.error('Errore nel caricamento dei film:', err);
+        error: () => {
+          this.errorMessage.set('Impossibile caricare i film dal server.');
         },
       }),
     );
   }
 
   onAddMovie(movie: Movie): void {
+    this.errorMessage.set('');
+    this.successMessage.set('');
     this.subscription.add(
       this.api.createMovie(movie).subscribe({
         complete: () => {
+          this.successMessage.set('Film aggiunto con successo.');
           this.onGetMovieList();
         },
-        error: (err: HttpErrorResponse) => {
-          console.error('Errore creazione film:', err);
+        error: () => {
+          this.errorMessage.set('Errore durante il salvataggio del film.');
         },
       }),
     );
   }
 
   onUpdateMovie(movie: Movie): void {
+    this.errorMessage.set('');
+    this.successMessage.set('');
     this.subscription.add(
       this.api.updateMovie(movie).subscribe({
         complete: () => {
           this.selectedMovie.set(null);
+          this.successMessage.set('Film modificato con successo.');
           this.onGetMovieList();
         },
         error: (err: HttpErrorResponse) => {
-          console.error('Errore modifica film:', err);
+          if (err.status === 403) {
+            this.errorMessage.set('Puoi modificare solo i film creati da te.');
+          } else {
+            this.errorMessage.set('Errore durante la modifica del film.');
+          }
         },
       }),
     );
   }
 
   onDeleteMovie(movieId: number): void {
+    this.errorMessage.set('');
+    this.successMessage.set('');
     this.subscription.add(
       this.api.deleteMovie(movieId).subscribe({
         complete: () => {
+          this.successMessage.set('Film eliminato.');
           this.onGetMovieList();
         },
         error: (err: HttpErrorResponse) => {
-          console.error('Errore eliminazione film:', err);
+          if (err.status === 403) {
+            this.errorMessage.set('Puoi eliminare solo i film creati da te.');
+          } else {
+            this.errorMessage.set("Errore durante l'eliminazione del film.");
+          }
         },
       }),
     );

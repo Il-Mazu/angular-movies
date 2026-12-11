@@ -12,6 +12,30 @@
   </button>
 </div>
 
+@if (errorMessage()) {
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ errorMessage() }}
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Chiudi"
+      (click)="errorMessage.set('')"
+    ></button>
+  </div>
+}
+
+@if (successMessage()) {
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ successMessage() }}
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Chiudi"
+      (click)="successMessage.set('')"
+    ></button>
+  </div>
+}
+
 <app-movie-modal
   [channelList]="channelList()"
   [movieToEdit]="selectedMovie()"
